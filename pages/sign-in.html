@@ -6,6 +6,7 @@
     <meta name="theme-color" content="#473bf0" />
     <title>Login — Brainwave.io</title>
     <link rel="stylesheet" href="./auth-page.css" />
+    <link rel="stylesheet" href="../features/auth-by-email/ui/auth-form.css" />
   </head>
   <body>
     <header class="header header--auth">
@@ -22,34 +23,48 @@
         </div>
 
         <section class="card auth-card" aria-label="Login form">
-          <form class="auth-form" action="#" method="post" novalidate>
-            <div class="form-group">
-              <label for="login-email" class="form-label">Email</label>
+          <form
+            class="auth-form"
+            action="#"
+            method="post"
+            novalidate
+            data-auth-form="login"
+          >
+            <div class="form-group auth-field">
+              <label for="login-email" class="form-label auth-field__label"
+                >Email</label
+              >
               <input
                 id="login-email"
                 name="email"
                 type="email"
-                class="form-input"
+                class="form-input auth-field__input"
                 placeholder="Demo12@mail.com"
                 autocomplete="email"
                 required
               />
+              <span class="auth-field__error" role="alert"></span>
             </div>
 
-            <div class="form-group">
-              <label for="login-password" class="form-label">Password</label>
+            <div class="form-group auth-field">
+              <label for="login-password" class="form-label auth-field__label"
+                >Password</label
+              >
               <input
                 id="login-password"
                 name="password"
                 type="password"
-                class="form-input"
+                class="form-input auth-field__input"
                 placeholder="********"
                 autocomplete="current-password"
                 required
               />
+              <span class="auth-field__error" role="alert"></span>
             </div>
 
-            <button type="submit" class="btn btn-primary">Sign In</button>
+            <button type="submit" class="btn btn-primary auth-submit">
+              Sign In
+            </button>
           </form>
         </section>
 
@@ -189,5 +204,16 @@
         </div>
       </footer>
     </div>
+
+    <script type="module">
+      import { initAuthForm } from "../features/auth-by-email/index.js";
+
+      initAuthForm('[data-auth-form="login"]', {
+        mode: "login",
+        onSubmit(values) {
+          console.log("Login data:", values);
+        },
+      });
+    </script>
   </body>
 </html>

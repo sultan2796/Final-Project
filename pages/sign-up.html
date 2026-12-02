@@ -6,6 +6,7 @@
     <meta name="theme-color" content="#473bf0" />
     <title>Sign up — Brainwave.io</title>
     <link rel="stylesheet" href="./auth-page.css" />
+    <link rel="stylesheet" href="../features/auth-by-email/ui/auth-form.css" />
   </head>
   <body>
     <header class="header header--auth">
@@ -22,64 +23,80 @@
         </div>
 
         <section class="card auth-card" aria-label="Sign up form">
-          <form class="auth-form" action="#" method="post" novalidate>
-            <div class="form-group">
-              <label for="signup-name" class="form-label"
+          <form
+            class="auth-form"
+            action="#"
+            method="post"
+            novalidate
+            data-auth-form="signup"
+          >
+            <div class="form-group auth-field">
+              <label for="signup-name" class="form-label auth-field__label"
                 >First &amp; Last Name</label
               >
               <input
                 id="signup-name"
                 name="fullName"
                 type="text"
-                class="form-input"
+                class="form-input auth-field__input"
                 placeholder="Name"
                 autocomplete="name"
                 required
               />
+              <span class="auth-field__error" role="alert"></span>
             </div>
 
-            <div class="form-group">
-              <label for="signup-email" class="form-label">Email</label>
+            <div class="form-group auth-field">
+              <label for="signup-email" class="form-label auth-field__label"
+                >Email</label
+              >
               <input
                 id="signup-email"
                 name="email"
                 type="email"
-                class="form-input"
+                class="form-input auth-field__input"
                 placeholder="Demo12@mail.com"
                 autocomplete="email"
                 required
               />
+              <span class="auth-field__error" role="alert"></span>
             </div>
 
-            <div class="form-group">
-              <label for="signup-password" class="form-label">Password</label>
+            <div class="form-group auth-field">
+              <label for="signup-password" class="form-label auth-field__label"
+                >Password</label
+              >
               <input
                 id="signup-password"
                 name="password"
                 type="password"
-                class="form-input"
+                class="form-input auth-field__input"
                 placeholder="********"
                 autocomplete="new-password"
                 required
               />
+              <span class="auth-field__error" role="alert"></span>
             </div>
 
-            <div class="form-group">
-              <label for="signup-confirm-password" class="form-label"
+            <div class="form-group auth-field">
+              <label
+                for="signup-confirm-password"
+                class="form-label auth-field__label"
                 >Confirm Password</label
               >
               <input
                 id="signup-confirm-password"
                 name="confirmPassword"
                 type="password"
-                class="form-input"
+                class="form-input auth-field__input"
                 placeholder="********"
                 autocomplete="new-password"
                 required
               />
+              <span class="auth-field__error" role="alert"></span>
             </div>
 
-            <button type="submit" class="btn btn-primary">
+            <button type="submit" class="btn btn-primary auth-submit">
               Create an account
             </button>
           </form>
@@ -219,5 +236,17 @@
         </div>
       </footer>
     </div>
+
+    <script type="module">
+      import { initAuthForm } from "../features/auth-by-email/index.js";
+
+      initAuthForm('[data-auth-form="signup"]', {
+        mode: "signup",
+        onSubmit(values) {
+          console.log("Qeydiyyat məlumatları:", values);
+          window.location.href = "./sign-in.html";
+        },
+      });
+    </script>
   </body>
 </html>
