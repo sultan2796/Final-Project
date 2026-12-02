@@ -7,17 +7,26 @@ const initBurgerMenu = () => {
 
   const panels = [nav, actions].filter(Boolean);
   let closeTimer = null;
-  let openRaf = null;
+  let openRafFirst = null;
+  let openRafSecond = null;
 
-  const setMenuState = (isOpen) => {
+  const clearTimers = () => {
     if (closeTimer) {
       clearTimeout(closeTimer);
       closeTimer = null;
     }
-    if (openRaf) {
-      cancelAnimationFrame(openRaf);
-      openRaf = null;
+    if (openRafFirst) {
+      cancelAnimationFrame(openRafFirst);
+      openRafFirst = null;
     }
+    if (openRafSecond) {
+      cancelAnimationFrame(openRafSecond);
+      openRafSecond = null;
+    }
+  };
+
+  const setMenuState = (isOpen) => {
+    clearTimers();
 
     burgerBtn.classList.toggle("is-active", isOpen);
     burgerBtn.setAttribute("aria-expanded", String(isOpen));
@@ -29,8 +38,8 @@ const initBurgerMenu = () => {
         el.classList.add("is-mounted");
       });
 
-      openRaf = requestAnimationFrame(() => {
-        openRaf = requestAnimationFrame(() => {
+      openRafFirst = requestAnimationFrame(() => {
+        openRafSecond = requestAnimationFrame(() => {
           panels.forEach((el) => el.classList.add("is-open"));
         });
       });
@@ -40,7 +49,7 @@ const initBurgerMenu = () => {
       closeTimer = setTimeout(() => {
         panels.forEach((el) => el.classList.remove("is-mounted"));
         closeTimer = null;
-      }, 420);
+      }, 450);
     }
   };
 
@@ -50,19 +59,16 @@ const initBurgerMenu = () => {
     setMenuState(isOpen);
   });
 
-  nav.querySelectorAll("a").forEach((link) => {
-    link.addEventListener("click", () => setMenuState(false));
-  });
-
-  if (actions) {
-    actions.querySelectorAll("a").forEach((link) => {
+  panels.forEach((panel) => {
+    panel.querySelectorAll("a").forEach((link) => {
       link.addEventListener("click", () => setMenuState(false));
     });
-  }
+  });
 
   document.addEventListener("click", (event) => {
+    if (!nav.classList.contains("is-open")) return;
     const clickedInsideHeader = event.target.closest(".header");
-    if (!clickedInsideHeader && nav.classList.contains("is-open")) {
+    if (!clickedInsideHeader) {
       setMenuState(false);
     }
   });
@@ -75,10 +81,10 @@ const initBurgerMenu = () => {
 
   window.addEventListener("resize", () => {
     if (window.innerWidth > 768) {
-      if (closeTimer) clearTimeout(closeTimer);
-      if (openRaf) cancelAnimationFrame(openRaf);
+      clearTimers();
       burgerBtn.classList.remove("is-active");
       burgerBtn.setAttribute("aria-expanded", "false");
+      burgerBtn.setAttribute("aria-label", "Toggle menu");
       panels.forEach((el) => {
         el.classList.remove("is-open", "is-mounted");
       });
@@ -107,68 +113,85 @@ const initJobsCarousel = () => {
 
   const [prevBtn, nextBtn] = jobArrows;
   let isAnimating = false;
+  let activeAnim = null;
+  let fallbackTimer = null;
 
-  const swapCardsAnimated = (direction) => {
+  const swapCards = (direction) => {
     if (isAnimating) return;
     const cards = [...jobsGrid.querySelectorAll(".job-card")];
-    if (!cards.length) return;
+    if (cards.length < 2) return;
 
     isAnimating = true;
+    clearTimeout(fallbackTimer);
+    if (activeAnim) {
+      activeAnim.cancel();
+      activeAnim = null;
+    }
 
-    cards.forEach((card, idx) => {
-      card.style.animation = "none";
-      card.style.transition =
-        "opacity 0.22s ease, transform 0.22s cubic-bezier(0.22, 1, 0.36, 1)";
-      card.style.transitionDelay = `${idx * 40}ms`;
-      card.style.opacity = "0";
-      card.style.transform =
-        direction === "next" ? "translateX(-18px)" : "translateX(18px)";
+    let incomingCard;
+    if (direction === "next") {
+      incomingCard = cards[0];
+      jobsGrid.appendChild(incomingCard);
+    } else {
+      incomingCard = cards[cards.length - 1];
+      jobsGrid.prepend(incomingCard);
+    }
+
+    const updatedCards = [...jobsGrid.querySelectorAll(".job-card")];
+    updatedCards.forEach((card) => {
+      card.style.opacity = "1";
+      card.style.transform = "";
+
+      const badge = card.querySelector(".job-badge");
+      const iconInner = badge ? badge.firstElementChild || badge : null;
+      if (iconInner) {
+        iconInner.classList.remove("is-spinning");
+        void iconInner.offsetWidth;
+        iconInner.classList.add("is-spinning");
+      }
     });
 
-    setTimeout(() => {
-      if (direction === "next") {
-        jobsGrid.appendChild(cards[0]);
-      } else {
-        jobsGrid.prepend(cards[cards.length - 1]);
-      }
+    const fromX = direction === "next" ? 16 : -16;
+    activeAnim = incomingCard.animate(
+      [
+        {
+          transform: `translate3d(${fromX}px, 0, 0)`,
+          opacity: 0.7,
+        },
+        {
+          transform: "translate3d(0, 0, 0)",
+          opacity: 1,
+        },
+      ],
+      {
+        duration: 250,
+        easing: "cubic-bezier(0.22, 1, 0.36, 1)",
+        fill: "none",
+      },
+    );
 
-      const updatedCards = [...jobsGrid.querySelectorAll(".job-card")];
-      updatedCards.forEach((card, idx) => {
-        card.style.transition =
-          "opacity 0.28s ease, transform 0.28s cubic-bezier(0.22, 1, 0.36, 1)";
-        card.style.transitionDelay = `${idx * 45}ms`;
-        card.style.opacity = "1";
-        card.style.transform = "translateX(0)";
-
+    const finalize = () => {
+      clearTimeout(fallbackTimer);
+      updatedCards.forEach((card) => {
+        card.style.opacity = "";
+        card.style.transform = "";
         const badge = card.querySelector(".job-badge");
         const iconInner = badge ? badge.firstElementChild || badge : null;
         if (iconInner) {
           iconInner.classList.remove("is-spinning");
-          void iconInner.offsetWidth;
-          iconInner.classList.add("is-spinning");
         }
       });
+      activeAnim = null;
+      isAnimating = false;
+    };
 
-      setTimeout(() => {
-        updatedCards.forEach((card) => {
-          card.style.transition = "";
-          card.style.transitionDelay = "";
-          card.style.opacity = "";
-          card.style.transform = "";
-
-          const badge = card.querySelector(".job-badge");
-          const iconInner = badge ? badge.firstElementChild || badge : null;
-          if (iconInner) {
-            iconInner.classList.remove("is-spinning");
-          }
-        });
-        isAnimating = false;
-      }, 450);
-    }, 240);
+    activeAnim.onfinish = finalize;
+    activeAnim.oncancel = finalize;
+    fallbackTimer = setTimeout(finalize, 350);
   };
 
-  prevBtn.addEventListener("click", () => swapCardsAnimated("prev"));
-  nextBtn.addEventListener("click", () => swapCardsAnimated("next"));
+  prevBtn.addEventListener("click", () => swapCards("prev"));
+  nextBtn.addEventListener("click", () => swapCards("next"));
 };
 
 document.addEventListener("DOMContentLoaded", () => {
