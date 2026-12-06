@@ -5,13 +5,13 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="theme-color" content="#473bf0" />
     <title>Login — Brainwave.io</title>
-    <link rel="stylesheet" href="./auth-page.css" />
-    <link rel="stylesheet" href="../features/auth-by-email/ui/auth-form.css" />
+    <link rel="stylesheet" href="/pages/auth-page.css" />
+    <link rel="stylesheet" href="/features/auth-by-email/ui/auth-form.css" />
   </head>
   <body>
     <header class="header header--auth">
       <div class="container header__inner">
-        <a href="../index.html" class="logo">Brainwave.io</a>
+        <a href="/index.html" class="logo">Brainwave.io</a>
       </div>
     </header>
 
@@ -23,13 +23,7 @@
         </div>
 
         <section class="card auth-card" aria-label="Login form">
-          <form
-            class="auth-form"
-            action="#"
-            method="post"
-            novalidate
-            data-auth-form="login"
-          >
+          <form class="auth-form" novalidate data-auth-form="login">
             <div class="form-group auth-field">
               <label for="login-email" class="form-label auth-field__label"
                 >Email</label
@@ -43,7 +37,11 @@
                 autocomplete="email"
                 required
               />
-              <span class="auth-field__error" role="alert"></span>
+              <span
+                class="auth-field__error"
+                data-error-for="email"
+                role="alert"
+              ></span>
             </div>
 
             <div class="form-group auth-field">
@@ -59,7 +57,11 @@
                 autocomplete="current-password"
                 required
               />
-              <span class="auth-field__error" role="alert"></span>
+              <span
+                class="auth-field__error"
+                data-error-for="password"
+                role="alert"
+              ></span>
             </div>
 
             <button type="submit" class="btn btn-primary auth-submit">
@@ -70,7 +72,7 @@
 
         <p class="auth-switch">
           Don't have an account?
-          <a href="./sign-up.html" class="auth-switch__link"
+          <a href="/pages/sign-up.html" class="auth-switch__link"
             >Create an account</a
           >
         </p>
@@ -81,7 +83,7 @@
       <footer class="footer">
         <div class="container footer__grid">
           <div class="footer__brand">
-            <a href="../index.html" class="logo logo--light">Brainwave.io</a>
+            <a href="/index.html" class="logo logo--light">Brainwave.io</a>
             <p class="footer__desc">
               With lots of unique blocks, you can easily build a page without
               coding. Build your next landing page.
@@ -165,8 +167,8 @@
           <div class="footer__col">
             <h2 class="footer__heading">Company</h2>
             <ul class="footer__list">
-              <li><a href="./about.html">About us</a></li>
-              <li><a href="./support.html">Contact us</a></li>
+              <li><a href="/pages/about.html">About us</a></li>
+              <li><a href="/pages/support.html">Contact us</a></li>
               <li><a href="#">Careers</a></li>
               <li><a href="#">Press</a></li>
             </ul>
@@ -178,8 +180,8 @@
               <li><a href="#">Features</a></li>
               <li><a href="#">Pricing</a></li>
               <li><a href="#">News</a></li>
-              <li><a href="./support.html">Help desk</a></li>
-              <li><a href="./support.html">Support</a></li>
+              <li><a href="/pages/support.html">Help desk</a></li>
+              <li><a href="/pages/support.html">Support</a></li>
             </ul>
           </div>
 
@@ -206,14 +208,40 @@
     </div>
 
     <script type="module">
-      import { initAuthForm } from "../features/auth-by-email/index.js";
+      import { validateAuthForm } from "/features/auth-by-email/model/validate.js";
 
-      initAuthForm('[data-auth-form="login"]', {
-        mode: "login",
-        onSubmit(values) {
-          console.log("Login data:", values);
-        },
-      });
+      const form = document.querySelector('[data-auth-form="login"]');
+
+      function setFieldErrors(errors = {}) {
+        form.querySelectorAll(".auth-field__error").forEach((el) => {
+          const fieldName =
+            el.dataset.errorFor || el.previousElementSibling?.name;
+          el.textContent =
+            fieldName && errors[fieldName] ? errors[fieldName] : "";
+        });
+      }
+
+      if (form) {
+        form.addEventListener("submit", (event) => {
+          event.preventDefault();
+
+          const values = {
+            email: form.elements.email?.value.trim() ?? "",
+            password: form.elements.password?.value ?? "",
+          };
+
+          const { isValid, errors } = validateAuthForm(values, "login");
+          setFieldErrors(errors);
+
+          if (!isValid) return;
+
+          localStorage.setItem(
+            "brainwave_user",
+            JSON.stringify({ email: values.email, isAuthenticated: true }),
+          );
+          window.location.href = "/index.html";
+        });
+      }
     </script>
   </body>
 </html>

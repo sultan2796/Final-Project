@@ -5,13 +5,13 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="theme-color" content="#473bf0" />
     <title>Sign up — Brainwave.io</title>
-    <link rel="stylesheet" href="./auth-page.css" />
-    <link rel="stylesheet" href="../features/auth-by-email/ui/auth-form.css" />
+    <link rel="stylesheet" href="/pages/auth-page.css" />
+    <link rel="stylesheet" href="/features/auth-by-email/ui/auth-form.css" />
   </head>
   <body>
     <header class="header header--auth">
       <div class="container header__inner">
-        <a href="../index.html" class="logo">Brainwave.io</a>
+        <a href="/index.html" class="logo">Brainwave.io</a>
       </div>
     </header>
 
@@ -23,13 +23,7 @@
         </div>
 
         <section class="card auth-card" aria-label="Sign up form">
-          <form
-            class="auth-form"
-            action="#"
-            method="post"
-            novalidate
-            data-auth-form="signup"
-          >
+          <form class="auth-form" novalidate data-auth-form="signup">
             <div class="form-group auth-field">
               <label for="signup-name" class="form-label auth-field__label"
                 >First &amp; Last Name</label
@@ -43,7 +37,11 @@
                 autocomplete="name"
                 required
               />
-              <span class="auth-field__error" role="alert"></span>
+              <span
+                class="auth-field__error"
+                data-error-for="name"
+                role="alert"
+              ></span>
             </div>
 
             <div class="form-group auth-field">
@@ -59,7 +57,11 @@
                 autocomplete="email"
                 required
               />
-              <span class="auth-field__error" role="alert"></span>
+              <span
+                class="auth-field__error"
+                data-error-for="email"
+                role="alert"
+              ></span>
             </div>
 
             <div class="form-group auth-field">
@@ -75,7 +77,11 @@
                 autocomplete="new-password"
                 required
               />
-              <span class="auth-field__error" role="alert"></span>
+              <span
+                class="auth-field__error"
+                data-error-for="password"
+                role="alert"
+              ></span>
             </div>
 
             <div class="form-group auth-field">
@@ -93,7 +99,11 @@
                 autocomplete="new-password"
                 required
               />
-              <span class="auth-field__error" role="alert"></span>
+              <span
+                class="auth-field__error"
+                data-error-for="confirmPassword"
+                role="alert"
+              ></span>
             </div>
 
             <button type="submit" class="btn btn-primary auth-submit">
@@ -104,7 +114,9 @@
 
         <p class="auth-switch">
           Already have an account?
-          <a href="./sign-in.html" class="auth-switch__link">Sign in now</a>
+          <a href="/pages/sign-in.html" class="auth-switch__link"
+            >Sign in now</a
+          >
         </p>
       </div>
     </main>
@@ -113,7 +125,7 @@
       <footer class="footer">
         <div class="container footer__grid">
           <div class="footer__brand">
-            <a href="../index.html" class="logo logo--light">Brainwave.io</a>
+            <a href="/index.html" class="logo logo--light">Brainwave.io</a>
             <p class="footer__desc">
               With lots of unique blocks, you can easily build a page without
               coding. Build your next landing page.
@@ -197,8 +209,8 @@
           <div class="footer__col">
             <h2 class="footer__heading">Company</h2>
             <ul class="footer__list">
-              <li><a href="./about.html">About us</a></li>
-              <li><a href="./support.html">Contact us</a></li>
+              <li><a href="/pages/about.html">About us</a></li>
+              <li><a href="/pages/support.html">Contact us</a></li>
               <li><a href="#">Careers</a></li>
               <li><a href="#">Press</a></li>
             </ul>
@@ -210,8 +222,8 @@
               <li><a href="#">Features</a></li>
               <li><a href="#">Pricing</a></li>
               <li><a href="#">News</a></li>
-              <li><a href="./support.html">Help desk</a></li>
-              <li><a href="./support.html">Support</a></li>
+              <li><a href="/pages/support.html">Help desk</a></li>
+              <li><a href="/pages/support.html">Support</a></li>
             </ul>
           </div>
 
@@ -238,15 +250,46 @@
     </div>
 
     <script type="module">
-      import { initAuthForm } from "../features/auth-by-email/index.js";
+      import { validateAuthForm } from "/features/auth-by-email/model/validate.js";
 
-      initAuthForm('[data-auth-form="signup"]', {
-        mode: "signup",
-        onSubmit(values) {
-          console.log("Qeydiyyat məlumatları:", values);
-          window.location.href = "./sign-in.html";
-        },
-      });
+      const form = document.querySelector('[data-auth-form="signup"]');
+
+      function setFieldErrors(errors = {}) {
+        form.querySelectorAll(".auth-field__error").forEach((el) => {
+          const fieldName = el.dataset.errorFor;
+          el.textContent =
+            fieldName && errors[fieldName] ? errors[fieldName] : "";
+        });
+      }
+
+      if (form) {
+        form.addEventListener("submit", (event) => {
+          event.preventDefault();
+
+          const values = {
+            name: form.elements.fullName?.value.trim() ?? "",
+            fullName: form.elements.fullName?.value.trim() ?? "",
+            email: form.elements.email?.value.trim() ?? "",
+            password: form.elements.password?.value ?? "",
+            confirmPassword: form.elements.confirmPassword?.value ?? "",
+          };
+
+          const { isValid, errors } = validateAuthForm(values, "signup");
+          setFieldErrors(errors);
+
+          if (!isValid) return;
+
+          localStorage.setItem(
+            "brainwave_user",
+            JSON.stringify({
+              fullName: values.fullName,
+              email: values.email,
+              isAuthenticated: true,
+            }),
+          );
+          window.location.href = "/index.html";
+        });
+      }
     </script>
   </body>
 </html>

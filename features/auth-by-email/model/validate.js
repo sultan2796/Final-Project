@@ -53,12 +53,16 @@ export function validateName(value) {
   return "";
 }
 
-export function validateAuthForm(values, mode = "login") {
+export function validateAuthForm(values = {}, mode = "login") {
   const errors = {};
 
-  if (mode === "signup" && "name" in values) {
-    const nameError = validateName(values.name);
-    if (nameError) errors.name = nameError;
+  if (mode === "signup") {
+    const hasNameField = "name" in values || "fullName" in values;
+    if (hasNameField) {
+      const rawName = "name" in values ? values.name : values.fullName;
+      const nameError = validateName(rawName);
+      if (nameError) errors.name = nameError;
+    }
   }
 
   const emailError = validateEmail(values.email);
