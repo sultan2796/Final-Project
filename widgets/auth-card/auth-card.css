@@ -40,6 +40,16 @@
   margin-bottom: 24px;
 }
 
+[data-auth-form="signup"] .form-group,
+[data-auth-form="signup"] .auth-field {
+  margin-bottom: 12px;
+}
+
+[data-auth-form="signup"] .form-group:last-of-type,
+[data-auth-form="signup"] .auth-field:last-of-type {
+  margin-bottom: 18px;
+}
+
 .auth-switch {
   margin-top: 24px;
   font-size: 15px;
